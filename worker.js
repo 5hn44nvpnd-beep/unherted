@@ -24,6 +24,10 @@ export default {
       if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
       return authorized(request, env) ? json({ ok: true }) : json({ error: "Unauthorized" }, 401);
     }
+    if (url.pathname === "/api/admin-status") {
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+      return json({ configured: Boolean(env.STUDIO_ADMIN_KEY) });
+    }
     if (url.pathname === "/api/design") {
       if (request.method === "GET") {
         if (!env.UNHEARD_SETTINGS) return json({ design: DEFAULT_DESIGN, configured: false });
