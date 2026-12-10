@@ -1,5 +1,11 @@
 {
   "name": "unherted",
   "main": "worker.js",
-  "compatibility_date": "2026-12-10"
+  "compatibility_date": "2026-12-10",
+  "kv_namespaces": [
+    {
+      "binding": "UNHEARD_SETTINGS",
+      "id": "58c144c7893646239e90f37587524383"
+    }
+  ]
 }
