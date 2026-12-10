@@ -1,374 +1,56 @@
-export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
+const PAGE = "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>UNHEARD</title>\n<style>\n  * { box-sizing: border-box; }\n\n  :root {\n    color-scheme: dark;\n    --bg: #09090b;\n    --card: #18181b;\n    --inner: #0d0d10;\n    --border: #303034;\n    --text: #f5f5f0;\n    --muted: #9b9ba3;\n    --accent: #c8ff35;\n    --card-radius: 19px;\n    --button-radius: 24px;\n    --control-gap: 10px;\n  }\n\n  body {\n    margin: 0;\n    background: var(--bg);\n    color: var(--text);\n    font-family: Arial, Helvetica, sans-serif;\n    -webkit-font-smoothing: antialiased;\n  }\n\n  button, input, textarea, select { font: inherit; }\n  button { cursor: pointer; }\n  button, a { -webkit-tap-highlight-color: transparent; }\n\n  button:focus-visible,\n  input:focus-visible,\n  textarea:focus-visible,\n  select:focus-visible {\n    outline: 2px solid var(--accent);\n    outline-offset: 3px;\n  }\n\n  button:disabled { opacity: .4; cursor: default; }\n\n  .app {\n    max-width: 620px;\n    min-height: 100dvh;\n    margin: auto;\n  }\n\n  header {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    margin: 10px 10px 0;\n    padding: 16px;\n    border: 1px solid var(--border);\n    border-radius: 22px;\n    background: #101012f5;\n    backdrop-filter: blur(16px);\n  }\n\n  .brand {\n    padding: 0;\n    border: 0;\n    background: none;\n    color: white;\n    font-size: 23px;\n    font-weight: 900;\n    letter-spacing: -1.3px;\n  }\n\n  .brand span { color: var(--accent); }\n  .header-right { display: flex; align-items: center; gap: 12px; }\n\n  .demo-badge {\n    padding: 6px 9px;\n    border: 1px solid #424249;\n    border-radius: 20px;\n    color: #c1c1c8;\n    font-size: 10px;\n  }\n\n  .icon-button {\n    display: grid;\n    place-items: center;\n    width: 34px;\n    height: 34px;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: var(--text);\n  }\n\n  svg {\n    width: 22px;\n    height: 22px;\n    fill: none;\n    stroke: currentColor;\n    stroke-width: 1.8;\n    stroke-linecap: round;\n    stroke-linejoin: round;\n  }\n\n  main { padding: 20px 10px calc(100px + env(safe-area-inset-bottom)); }\n  .page { display: none; }\n  .page.active { display: block; }\n\n  .section-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    margin: 7px 0 18px;\n  }\n\n  h1, h2, h3, p { margin: 0; }\n  h1 { font-size: 25px; letter-spacing: -.7px; }\n  h2 { font-size: 19px; letter-spacing: -.4px; }\n  h3 { font-size: 17px; line-height: 1.4; }\n  .muted { color: var(--muted); }\n\n  .small-note {\n    margin: 12px 2px 20px;\n    color: var(--muted);\n    font-size: 12px;\n    line-height: 1.6;\n  }\n\n  .pill, select {\n    min-height: 36px;\n    padding: 8px 13px;\n    border: 1px solid var(--border);\n    border-radius: 22px;\n    color: var(--text);\n    background: #252528;\n    font-size: 12px;\n  }\n\n  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }\n\n  .filter {\n    padding: 8px 13px;\n    border: 1px solid var(--border);\n    border-radius: 20px;\n    background: #17171a;\n    color: var(--muted);\n    font-size: 12px;\n  }\n\n  .filter.active { border-color: #f5f5f0; background: #f5f5f0; color: #111; }\n\n  .release-grid {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 10px;\n  }\n\n  .release {\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    padding: 5px;\n    border: 1px solid var(--border);\n    border-radius: 17px;\n    background: linear-gradient(145deg, #1b1b1e, #111113);\n  }\n\n  .cover {\n    position: relative;\n    display: grid;\n    place-items: center;\n    width: 100%;\n    aspect-ratio: 1;\n    overflow: hidden;\n    border: 0;\n    border-radius: 12px;\n    color: white;\n    isolation: isolate;\n  }\n\n  .cover::before, .cover::after {\n    content: \"\";\n    position: absolute;\n    z-index: -1;\n    pointer-events: none;\n  }\n\n  .cover-a {\n    background: #050505;\n    color: #d9d9d9;\n    font-family: Georgia, serif;\n    font-size: 15px;\n    letter-spacing: 2px;\n  }\n\n  .cover-a::before {\n    width: 55%;\n    height: 180%;\n    background: linear-gradient(90deg, transparent, #a9a9a925, transparent);\n    transform: rotate(32deg);\n    filter: blur(14px);\n  }\n\n  .cover-b {\n    background: #d0cdbf;\n    color: #282c25;\n    font-family: Georgia, serif;\n    font-size: clamp(23px, 7vw, 40px);\n    font-style: italic;\n  }\n\n  .cover-b::before {\n    inset: -50%;\n    background: repeating-radial-gradient(ellipse at 60% 40%, transparent 0 4px, #303a3150 5px, transparent 6px 9px);\n    transform: rotate(-25deg);\n  }\n\n  .cover-c { background: #292526; font-size: 14px; font-weight: 700; letter-spacing: 4px; }\n\n  .cover-c::before {\n    inset: 15% -20%;\n    background: repeating-linear-gradient(90deg, #882f24 0 12px, #c6643d 13px 15px, #1a191a 16px 26px);\n    transform: rotate(-35deg);\n    opacity: .85;\n  }\n\n  .cover-d {\n    background: #111b24;\n    font-family: Georgia, serif;\n    font-size: 26px;\n    letter-spacing: -1px;\n  }\n\n  .cover-d::before {\n    width: 80%;\n    height: 80%;\n    border-radius: 50%;\n    background: radial-gradient(circle at 35% 30%, #c6d7dc, #57717d 30%, #14212c 65%);\n    box-shadow: 0 0 40px #52687955;\n  }\n\n  .cover-d span { mix-blend-mode: screen; }\n\n  .cover-meta {\n    position: absolute;\n    bottom: 8px;\n    left: 7px;\n    display: flex;\n    align-items: center;\n    gap: 5px;\n    padding: 4px 7px;\n    border-radius: 20px;\n    color: white;\n    background: #101012dd;\n    font: 11px Arial, sans-serif;\n    letter-spacing: normal;\n  }\n\n  .cover-meta svg { width: 13px; height: 13px; }\n\n  .release-body {\n    display: flex;\n    flex: 1;\n    flex-direction: column;\n    align-items: flex-start;\n    padding: 10px 5px 2px;\n  }\n\n  .release-title {\n    max-width: 100%;\n    overflow: hidden;\n    color: white;\n    font-size: 16px;\n    font-weight: 600;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  .artist { margin-top: 5px; color: #aaaab1; font-size: 13px; }\n  .genre { margin: 12px 0 18px; color: #7e7e87; font-size: 10px; }\n  .scores { display: flex; align-items: center; gap: 6px; }\n\n  .score {\n    display: grid;\n    place-items: center;\n    width: 32px;\n    height: 32px;\n    border: 2px solid var(--accent);\n    border-radius: 50%;\n    color: var(--accent);\n    font-size: 12px;\n    font-weight: 700;\n  }\n\n  .score.filled { background: var(--accent); color: #111; }\n  .score-caption { margin-left: 3px; color: var(--muted); font-size: 10px; }\n\n  .open-track {\n    width: 100%;\n    margin-top: 14px;\n    padding: 8px 4px;\n    border: 1px solid #434348;\n    border-radius: 10px;\n    background: #232326;\n    color: white;\n    font-size: 12px;\n  }\n\n  .panel {\n    margin-bottom: 16px;\n    padding: 16px;\n    border: 1px solid var(--border);\n    border-radius: var(--card-radius);\n    background: var(--card);\n  }\n\n  .release { border-radius: var(--card-radius); }\n  .open-track, .reaction, .field, .ranking { border-radius: calc(var(--card-radius) * .62); }\n  .primary { border-radius: var(--button-radius); }\n  .filters { gap: var(--control-gap); }\n  .release-grid { gap: var(--control-gap); }\n\n  .header-studio {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    min-height: 34px;\n    padding: 7px 10px;\n    border: 1px solid #596d2d;\n    border-radius: 20px;\n    background: #c8ff3512;\n    color: var(--accent);\n    font-size: 11px;\n    font-weight: 700;\n  }\n  .header-studio svg { width: 15px; height: 15px; }\n\n  .profile-cover {\n    padding: 22px 16px 18px;\n    border: 1px solid var(--border);\n    border-radius: var(--card-radius);\n    background: radial-gradient(circle at 50% 0%, #c8ff3518, transparent 55%), var(--card);\n    text-align: center;\n  }\n  .profile-avatar-large {\n    display: grid; place-items: center;\n    width: 76px; height: 76px; margin: 0 auto 12px;\n    border: 2px solid var(--accent); border-radius: 50%;\n    background: #242428; color: var(--accent);\n    font-size: 25px; font-weight: 800;\n  }\n  .profile-bio { max-width: 420px; margin: 9px auto 0; color: var(--muted); font-size: 13px; line-height: 1.55; }\n  .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }\n  .profile-stat { padding: 12px 6px; border: 1px solid var(--border); border-radius: 13px; background: var(--inner); }\n  .profile-stat strong { display: block; color: var(--accent); font-size: 20px; }\n  .profile-stat span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }\n  .studio-group { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--border); }\n  .studio-group:first-of-type { border-top: 0; padding-top: 0; }\n  .studio-control { margin-top: 14px; }\n  .studio-control label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 9px; color: #e6e6e9; font-size: 13px; }\n  .studio-control output { color: var(--accent); font-weight: 700; }\n  .studio-control input[type=\"range\"] { margin-top: 8px; }\n  .studio-control input[type=\"color\"] { width: 100%; height: 42px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--inner); }\n  .studio-control select { width: 100%; }\n  .studio-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 17px; }\n  .studio-secondary { padding: 12px; border: 1px solid var(--border); border-radius: 22px; background: #242427; color: white; font-size: 12px; }\n  .studio-preview { margin-top: 15px; padding: 14px; border: 1px dashed #62626a; border-radius: var(--card-radius); background: var(--inner); }\n  .studio-preview-card { margin-top: 10px; padding: 13px; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--card); }\n  .studio-preview-button { margin-top: 10px; padding: 10px 14px; border: 0; border-radius: var(--button-radius); background: var(--accent); color: #111; font-weight: 700; }\n  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n  .edit-grid .field { min-width: 0; }\n  .profile-edit-actions { display: flex; gap: 9px; margin-top: 12px; }\n  .profile-edit-actions button { flex: 1; }\n  @media (max-width: 390px) {\n    .header-studio { padding: 7px 8px; font-size: 10px; }\n    .demo-badge { display: none; }\n  }\n\n  .review { padding: 6px; }\n\n  .review-top {\n    display: flex;\n    align-items: center;\n    gap: 9px;\n    padding: 9px;\n    border-radius: 13px;\n    background: var(--inner);\n  }\n\n  .avatar {\n    display: grid;\n    flex-shrink: 0;\n    place-items: center;\n    width: 37px;\n    height: 37px;\n    border: 1px solid #45454a;\n    border-radius: 50%;\n    background: linear-gradient(140deg, #34343b, #151519);\n    color: #e1e1e5;\n    font-size: 13px;\n    font-weight: 700;\n  }\n\n  .review-name { min-width: 0; flex: 1; font-size: 13px; font-weight: 600; }\n\n  .review-name small {\n    display: block;\n    margin-top: 4px;\n    color: #85858f;\n    font-size: 9px;\n    font-weight: 400;\n  }\n\n  .review-rating { text-align: right; }\n  .review-total { display: block; font-size: 25px; font-weight: 700; line-height: 1; }\n\n  .review-values {\n    display: block;\n    margin-top: 4px;\n    color: var(--accent);\n    font-size: 10px;\n    font-weight: 700;\n    word-spacing: 3px;\n  }\n\n  .mini-cover { width: 38px; flex-shrink: 0; border-radius: 8px; font-size: 8px; }\n  .review-content { padding: 15px 7px 8px; }\n\n  .review-text {\n    margin-top: 12px;\n    color: #dddde1;\n    font-size: 15px;\n    line-height: 1.7;\n    overflow-wrap: anywhere;\n    white-space: pre-wrap;\n  }\n\n  .review-footer {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-top: 17px;\n  }\n\n  .reaction {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    padding: 7px 11px;\n    border: 1px solid #3c3c42;\n    border-radius: 22px;\n    background: #242427;\n    color: #a6a6ae;\n    font-size: 11px;\n  }\n\n  .reaction.active { color: var(--accent); border-color: #7b9835; }\n  .reaction svg { width: 15px; height: 15px; }\n  .track-label { color: #85858e; font-size: 10px; }\n\n  .back {\n    display: inline-flex;\n    align-items: center;\n    gap: 5px;\n    margin: 0 0 15px;\n    padding: 0;\n    border: 0;\n    color: #b0b0b8;\n    background: none;\n    font-size: 13px;\n  }\n\n  .track-intro { display: flex; align-items: center; gap: 15px; }\n  .track-cover { flex: 0 0 110px; width: 110px; font-size: 18px; }\n  .track-info { min-width: 0; }\n  .track-info h1 { font-size: 24px; overflow-wrap: anywhere; }\n  .track-type { margin-bottom: 7px; color: #91919b; font-size: 10px; }\n  .track-summary { display: flex; align-items: center; gap: 12px; margin-top: 15px; }\n  .track-summary strong { color: var(--accent); font-size: 23px; }\n  .track-summary span { color: #92929c; font-size: 10px; line-height: 1.5; }\n\n  .notice {\n    margin-top: 15px;\n    padding: 11px 12px;\n    border: 1px solid #36363c;\n    border-radius: 11px;\n    color: #aaaab3;\n    background: #222225;\n    font-size: 11px;\n    line-height: 1.6;\n  }\n\n  .criteria {\n    margin-top: 15px;\n    padding: 17px 15px 3px;\n    border: 1px solid #778c43;\n    border-radius: 15px;\n    background: #c8ff3506;\n  }\n\n  .criterion { margin-bottom: 19px; }\n\n  .criterion-head {\n    display: flex;\n    justify-content: space-between;\n    gap: 10px;\n    margin-bottom: 10px;\n    font-size: 14px;\n  }\n\n  .criterion-head output { font-weight: 700; }\n\n  input[type=\"range\"] {\n    display: block;\n    width: 100%;\n    height: 9px;\n    margin: 0;\n    border-radius: 10px;\n    appearance: none;\n    -webkit-appearance: none;\n    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 50%), #3a3a41 var(--fill, 50%), #3a3a41 100%);\n    cursor: pointer;\n    touch-action: pan-y;\n  }\n\n  input[type=\"range\"]::-webkit-slider-thumb {\n    width: 20px;\n    height: 20px;\n    border: 3px solid #e3ff9e;\n    border-radius: 50%;\n    appearance: none;\n    -webkit-appearance: none;\n    background: var(--accent);\n    box-shadow: 0 1px 4px #0008;\n  }\n\n  input[type=\"range\"]::-moz-range-thumb {\n    width: 15px;\n    height: 15px;\n    border: 3px solid #e3ff9e;\n    border-radius: 50%;\n    background: var(--accent);\n  }\n\n  .total-row { display: flex; justify-content: space-between; align-items: center; margin: 18px 0; }\n  .total-number { font-size: 29px; font-weight: 700; }\n  .total-number small { color: #8b8b94; font-size: 14px; font-weight: 400; }\n  .ten-score { margin-top: 3px; color: var(--muted); font-size: 11px; }\n\n  .field {\n    width: 100%;\n    padding: 14px;\n    border: 1px solid #424248;\n    border-radius: 12px;\n    background: #222225;\n    color: white;\n    font-size: 14px;\n  }\n\n  .field::placeholder { color: #93939e; }\n  textarea.field { min-height: 170px; margin-top: 10px; resize: vertical; line-height: 1.6; }\n  .counter { margin: 7px 0 14px; color: #8c8c96; font-size: 10px; text-align: right; }\n\n  .primary {\n    width: 100%;\n    padding: 13px;\n    border: 0;\n    border-radius: 24px;\n    background: #e9e9ed;\n    color: #131315;\n    font-weight: 600;\n    font-size: 14px;\n  }\n\n  .message { min-height: 18px; margin-top: 10px; color: var(--accent); font-size: 12px; line-height: 1.5; }\n\n  .ranking {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    width: 100%;\n    margin-bottom: 10px;\n    padding: 12px;\n    border: 1px solid var(--border);\n    border-radius: 15px;\n    background: var(--card);\n    color: white;\n    text-align: left;\n  }\n\n  .rank-number { width: 18px; color: var(--muted); font-size: 14px; }\n  .rank-cover { flex: 0 0 50px; width: 50px; font-size: 9px; border-radius: 9px; }\n  .rank-text { flex: 1; min-width: 0; }\n  .rank-text strong { display: block; font-size: 14px; }\n  .rank-text small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }\n  .rank-score { color: var(--accent); font-size: 21px; font-weight: 700; }\n\n  .profile-head { padding: 12px 0; text-align: center; }\n  .profile-avatar { width: 65px; height: 65px; margin: 0 auto 14px; font-size: 22px; }\n  .profile-head p { margin-top: 8px; color: var(--muted); font-size: 12px; }\n  .profile-list { margin-top: 12px; }\n\n  .profile-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    padding: 16px 0;\n    border-bottom: 1px solid #303034;\n    font-size: 13px;\n  }\n\n  .profile-row:last-child { border-bottom: 0; }\n  .profile-row span:last-child { color: var(--muted); font-size: 11px; }\n\n  nav {\n    position: fixed;\n    right: 0;\n    bottom: 0;\n    left: 0;\n    z-index: 20;\n    display: grid;\n    grid-template-columns: repeat(4, 1fr);\n    max-width: 620px;\n    margin: auto;\n    padding: 9px 5px calc(10px + env(safe-area-inset-bottom));\n    border-top: 1px solid #303034;\n    background: #111114f5;\n    backdrop-filter: blur(16px);\n  }\n\n  nav button {\n    display: flex;\n    align-items: center;\n    flex-direction: column;\n    gap: 6px;\n    padding: 7px 0;\n    border: 0;\n    background: transparent;\n    color: #8b8b96;\n    font-size: 10px;\n  }\n\n  nav button.active { color: var(--accent); }\n\n  .toast {\n    position: fixed;\n    right: 20px;\n    bottom: calc(90px + env(safe-area-inset-bottom));\n    left: 20px;\n    z-index: 30;\n    max-width: 440px;\n    margin: auto;\n    padding: 13px 17px;\n    border: 1px solid #48484f;\n    border-radius: 12px;\n    background: #29292f;\n    color: white;\n    font-size: 12px;\n    line-height: 1.5;\n    text-align: center;\n  }\n\n  .toast[hidden] { display: none; }\n\n  @media (max-width: 350px) {\n    .track-cover { flex-basis: 85px; width: 85px; }\n    .review-top { gap: 6px; padding: 7px; }\n    .mini-cover { display: none; }\n    .criterion-head { font-size: 12px; }\n  }\n</style>\n</head>\n<body>\n<div class=\"app\">\n  <header>\n    <button class=\"brand\" id=\"home-button\" aria-label=\"UNHEARD — главная\">UNHEARD<span>®</span></button>\n    <div class=\"header-right\">\n      <button class=\"header-studio\" id=\"studio-button\" aria-label=\"Открыть UNHEARD Studio\">\n        <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z\"/><path d=\"m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z\"/></svg>\n        Studio\n      </button>\n      <span class=\"demo-badge\">ДЕМО</span>\n      <button class=\"icon-button\" id=\"profile-button\" aria-label=\"Профиль\">\n        <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-2a8 8 0 0 1 16 0v2\"/></svg>\n      </button>\n    </div>\n  </header>\n\n  <main>\n    <section id=\"listen\" class=\"page active\">\n      <div class=\"section-head\"><h1>Добавленные релизы</h1></div>\n      <div class=\"filters\" id=\"genre-filters\">\n        <button class=\"filter active\" data-genre=\"Все\">Все</button>\n        <button class=\"filter\" data-genre=\"Хип-хоп\">Хип-хоп</button>\n        <button class=\"filter\" data-genre=\"Инди\">Инди</button>\n        <button class=\"filter\" data-genre=\"Электроника\">Электроника</button>\n      </div>\n      <div class=\"release-grid\" id=\"releases\"></div>\n      <p class=\"small-note\">Демонстрационный каталог. Названия, обложки, оценки и авторы придуманы для макета. Нажми «Открыть», чтобы посмотреть страницу трека и форму оценки.</p>\n    </section>\n\n    <section id=\"wave\" class=\"page\">\n      <div class=\"section-head\">\n        <h1>Рецензии</h1>\n        <select id=\"review-filter\" aria-label=\"Фильтр рецензий\">\n          <option value=\"all\">Все рецензии</option>\n          <option value=\"mine\">Мои тестовые</option>\n        </select>\n      </div>\n      <p class=\"small-note\">Демо-лента. Реакции и новые рецензии хранятся только до обновления страницы и не дают IQ.</p>\n      <div id=\"reviews\"></div>\n    </section>\n\n    <section id=\"top\" class=\"page\">\n      <div class=\"section-head\"><h1>Топ треков</h1><span class=\"demo-badge\">Пример</span></div>\n      <p class=\"small-note\">Пример отображения чарта на демонстрационных оценках, а не настоящий рейтинг платформы.</p>\n      <div id=\"rankings\"></div>\n    </section>\n\n    <section id=\"profile\" class=\"page\">\n      <div class=\"section-head\">\n        <h1>Мой профиль</h1>\n        <span class=\"demo-badge\">ТЕСТОВЫЙ</span>\n      </div>\n\n      <div class=\"profile-cover\">\n        <div class=\"profile-avatar-large\" id=\"profile-avatar-view\">U</div>\n        <h2 id=\"profile-name-view\">unheard_user</h2>\n        <p class=\"profile-bio\" id=\"profile-bio-view\">Пока здесь ничего не написано.</p>\n        <div class=\"profile-stats\">\n          <div class=\"profile-stat\"><strong id=\"profile-review-count\">0</strong><span>Рецензии</span></div>\n          <div class=\"profile-stat\"><strong id=\"profile-favorite-count\">0</strong><span>Избранное</span></div>\n          <div class=\"profile-stat\"><strong id=\"profile-rating\">—</strong><span>Средняя оценка</span></div>\n        </div>\n      </div>\n\n      <div class=\"panel\" style=\"margin-top:14px\">\n        <div class=\"section-head\"><h2>Редактировать профиль</h2></div>\n        <div class=\"studio-control\">\n          <label for=\"profile-name-input\">Никнейм</label>\n          <input class=\"field\" id=\"profile-name-input\" maxlength=\"24\" placeholder=\"Например, unheard_user\">\n        </div>\n        <div class=\"studio-control\">\n          <label for=\"profile-bio-input\">О себе</label>\n          <textarea class=\"field\" id=\"profile-bio-input\" maxlength=\"180\" rows=\"3\" placeholder=\"Расскажи немного о себе...\"></textarea>\n        </div>\n        <div class=\"studio-control\">\n          <label for=\"profile-avatar-input\">Буква / символ аватара</label>\n          <input class=\"field\" id=\"profile-avatar-input\" maxlength=\"2\" placeholder=\"U\">\n        </div>\n        <div class=\"profile-edit-actions\">\n          <button class=\"primary\" id=\"save-profile\">Сохранить</button>\n          <button class=\"studio-secondary\" id=\"reset-profile\">Сбросить</button>\n        </div>\n        <p class=\"message\" id=\"profile-message\" aria-live=\"polite\"></p>\n      </div>\n\n      <div class=\"panel\">\n        <h2>Мои рецензии</h2>\n        <div id=\"profile-reviews\" class=\"profile-list\"></div>\n      </div>\n\n      <p class=\"small-note\">\n        Это локальный тестовый профиль. Данные сохраняются только в этом браузере\n        и пока не синхронизируются с другими устройствами.\n      </p>\n    </section>\n\n    <section id=\"studio\" class=\"page\">\n      <button class=\"back\" id=\"studio-back\">← Назад</button>\n      <div class=\"section-head\">\n        <h1>UNHEARD Studio</h1>\n        <span class=\"demo-badge\">OWNER MODE</span>\n      </div>\n      <p class=\"small-note\">Визуальная настройка интерфейса. Меняй параметры и сразу смотри результат. Настройки сохраняются в этом браузере.</p>\n\n      <div class=\"panel\">\n        <h2>Цветовая система</h2>\n        <div class=\"studio-control\">\n          <label for=\"studio-accent\">Акцентный цвет</label>\n          <input type=\"color\" id=\"studio-accent\" value=\"#c8ff35\">\n        </div>\n        <div class=\"studio-control\">\n          <label for=\"studio-bg\">Фон сайта</label>\n          <input type=\"color\" id=\"studio-bg\" value=\"#09090b\">\n        </div>\n        <div class=\"studio-control\">\n          <label for=\"studio-card\">Цвет карточек</label>\n          <input type=\"color\" id=\"studio-card\" value=\"#18181b\">\n        </div>\n\n        <div class=\"studio-group\">\n          <h2>Форма и геометрия</h2>\n          <div class=\"studio-control\">\n            <label for=\"studio-card-radius\">Округление карточек <output id=\"card-radius-value\">19 px</output></label>\n            <input type=\"range\" id=\"studio-card-radius\" min=\"0\" max=\"36\" value=\"19\">\n          </div>\n          <div class=\"studio-control\">\n            <label for=\"studio-button-radius\">Округление кнопок <output id=\"button-radius-value\">24 px</output></label>\n            <input type=\"range\" id=\"studio-button-radius\" min=\"0\" max=\"40\" value=\"24\">\n          </div>\n          <div class=\"studio-control\">\n            <label for=\"studio-gap\">Расстояние между элементами <output id=\"gap-value\">10 px</output></label>\n            <input type=\"range\" id=\"studio-gap\" min=\"4\" max=\"24\" value=\"10\">\n          </div>\n        </div>\n\n        <div class=\"studio-group\">\n          <h2>Типографика и расположение</h2>\n          <div class=\"studio-control\">\n            <label for=\"studio-font\">Шрифт интерфейса</label>\n            <select id=\"studio-font\">\n              <option value=\"Arial, Helvetica, sans-serif\">Arial</option>\n              <option value=\"system-ui, sans-serif\">System UI</option>\n              <option value=\"Georgia, serif\">Georgia</option>\n              <option value=\"'Trebuchet MS', sans-serif\">Trebuchet MS</option>\n            </select>\n          </div>\n          <div class=\"studio-control\">\n            <label for=\"studio-columns\">Колонки каталога</label>\n            <select id=\"studio-columns\">\n              <option value=\"2\">2 колонки</option>\n              <option value=\"1\">1 колонка</option>\n            </select>\n          </div>\n        </div>\n\n        <div class=\"studio-preview\">\n          <strong>Живой предпросмотр</strong>\n          <div class=\"studio-preview-card\">\n            <strong>Пример карточки</strong>\n            <p class=\"small-note\" style=\"margin:7px 0 0\">Так будут выглядеть элементы после настройки.</p>\n            <button class=\"studio-preview-button\">Пример кнопки</button>\n          </div>\n        </div>\n\n        <div class=\"studio-actions\">\n          <button class=\"primary\" id=\"studio-save\">Сохранить дизайн</button>\n          <button class=\"studio-secondary\" id=\"studio-reset\">Сбросить дизайн</button>\n        </div>\n        <p class=\"message\" id=\"studio-message\" aria-live=\"polite\"></p>\n      </div>\n      <div class=\"notice\">\n        Studio доступна владельцу по секретному ключу. Опубликованный дизайн будет общим для всех посетителей сайта.\n        Для общей публикации в Cloudflare нужно подключить KV-хранилище UNHEARD_SETTINGS.\n      </div>\n    </section>\n\n    <section id=\"track\" class=\"page\">\n      <button class=\"back\" id=\"back-button\"><span aria-hidden=\"true\">←</span> Назад</button>\n      <div class=\"panel\">\n        <div class=\"track-intro\">\n          <div id=\"track-cover\"></div>\n          <div class=\"track-info\">\n            <div class=\"track-type\">ДЕМО-ТРЕК</div>\n            <h1 id=\"track-title\"></h1>\n            <p class=\"artist\" id=\"track-artist\"></p>\n            <div class=\"track-summary\"><strong id=\"track-score\"></strong><span>из 100<br>пример оценки</span></div>\n          </div>\n        </div>\n        <div class=\"notice\">Аудио не подключено. В рабочем приложении оценка станет доступна после достаточного прослушивания. Здесь слайдеры открыты только для проверки интерфейса.</div>\n      </div>\n\n      <form id=\"review-form\" class=\"panel\">\n        <h2>Оценить трек</h2>\n        <div id=\"criteria\" class=\"criteria\"></div>\n        <div class=\"total-row\">\n          <span class=\"muted\">Твоя оценка</span>\n          <div>\n            <div class=\"total-number\"><output id=\"total-score\">50</output><small> / 100</small></div>\n            <div class=\"ten-score\"><output id=\"ten-score\">5,0</output> / 10</div>\n          </div>\n        </div>\n        <input id=\"review-title\" class=\"field\" placeholder=\"Заголовок рецензии\" aria-label=\"Заголовок рецензии\" maxlength=\"120\" required>\n        <textarea id=\"review-text\" class=\"field\" placeholder=\"Что понравилось? Что можно улучшить?\" aria-label=\"Текст рецензии\" maxlength=\"8500\" required></textarea>\n        <div class=\"counter\"><span id=\"text-count\">0</span> / 8500</div>\n        <button class=\"primary\" type=\"submit\">Добавить тестовую рецензию</button>\n        <p class=\"message\" id=\"form-message\" aria-live=\"polite\"></p>\n      </form>\n      <div class=\"section-head\"><h2>Рецензии на трек</h2></div>\n      <div id=\"track-reviews\"></div>\n    </section>\n  </main>\n\n  <nav aria-label=\"Основные разделы\">\n    <button data-page=\"listen\" class=\"active\" aria-current=\"page\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 14v-3a8 8 0 0 1 16 0v3\"/><rect x=\"3\" y=\"12\" width=\"4\" height=\"8\" rx=\"2\"/><rect x=\"17\" y=\"12\" width=\"4\" height=\"8\" rx=\"2\"/></svg>\n      Слушать\n    </button>\n    <button data-page=\"wave\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 8c4-6 6 6 10 0s6 6 10 0M2 16c4-6 6 6 10 0s6 6 10 0\"/></svg>\n      Волна\n    </button>\n    <button data-page=\"top\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20v-6M12 20V9M20 20V4\"/></svg>\n      Топ\n    </button>\n    <button data-page=\"profile\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-2a8 8 0 0 1 16 0v2\"/></svg>\n      Профиль\n    </button>\n  </nav>\n</div>\n<div class=\"toast\" id=\"toast\" role=\"status\" hidden></div>\n\n<script>\n(() => {\n  const $ = (selector) => document.querySelector(selector);\n\n  const commentIcon = `\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">\n      <path d=\"M4 4h16v12H9l-5 4z\"/>\n      <path d=\"M8 8h8M8 12h5\"/>\n    </svg>`;\n\n  const heartIcon = `\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">\n      <path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z\"/>\n    </svg>`;\n\n  const tracks = [\n    { id: 1, title: \"между строк\", artist: \"тихий район\", genre: \"Хип-хоп\", cover: \"a\", artwork: \"между строк\", score: 78 },\n    { id: 2, title: \"другой берег\", artist: \"поля\", genre: \"Инди\", cover: \"b\", artwork: \"берег\", score: 84 },\n    { id: 3, title: \"без сигнала\", artist: \"контур\", genre: \"Хип-хоп\", cover: \"c\", artwork: \"NO SIGNAL\", score: 72 },\n    { id: 4, title: \"после полуночи\", artist: \"северный свет\", genre: \"Электроника\", cover: \"d\", artwork: \"00:01\", score: 89 }\n  ];\n\n  const criteria = [\"Рифмы / образы\", \"Структура / ритмика\", \"Реализация стиля\", \"Харизма\", \"Атмосфера / вайб\"];\n\n  let reviews = [\n    {\n      id: 1, trackId: 1, author: \"lowfreq\", title: \"Сдержанно, но убедительно\",\n      text: \"Больше всего зацепила подача: голос не спорит с инструменталом, а остаётся его частью. В середине хотелось бы чуть больше развития, зато финал хорошо собирает трек.\",\n      values: [15, 16, 17, 15, 18], mine: false\n    },\n    {\n      id: 2, trackId: 2, author: \"neva\", title: \"Атмосфера держит до конца\",\n      text: \"У трека есть свой характер. Неровная гитара и близкий вокал здесь работают вместе. Припев не пытается стать громче любой ценой — и именно поэтому запоминается.\",\n      values: [16, 17, 18, 16, 19], mine: false\n    },\n    {\n      id: 3, trackId: 4, author: \"mono\", title: \"Ночное звучание без лишних деталей\",\n      text: \"Хорошая работа с пространством. Каждый новый звук появляется на своём месте. Переход во второй половине особенно удачный: настроение меняется, но трек не теряет цельности.\",\n      values: [14, 19, 18, 17, 20], mine: false\n    }\n  ];\n\n  const reactions = new Set();\n  const drafts = new Map();\n  let currentTrack = tracks[0];\n  let currentPage = \"listen\";\n  let returnPage = \"listen\";\n  let toastTimer;\n\n  function escapeHtml(value) {\n    return String(value).replace(/[&<>\"']/g, (char) => ({\n      \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\"\n    }[char]));\n  }\n\n  function cover(track, extraClass = \"\", withMeta = false) {\n    const reviewCount = reviews.filter((review) => review.trackId === track.id).length;\n    return `\n      <div class=\"cover cover-${track.cover} ${extraClass}\">\n        <span>${escapeHtml(track.artwork)}</span>\n        ${withMeta ? `<div class=\"cover-meta\">${commentIcon} ${reviewCount}</div>` : \"\"}\n      </div>`;\n  }\n\n  function showPage(id) {\n    if (currentPage === \"track\") saveDraft();\n    currentPage = id;\n    document.querySelectorAll(\".page\").forEach((page) => page.classList.toggle(\"active\", page.id === id));\n    document.querySelectorAll(\"nav button\").forEach((button) => {\n      const active = button.dataset.page === id || (id === \"track\" && button.dataset.page === returnPage);\n      button.classList.toggle(\"active\", active);\n      if (active) button.setAttribute(\"aria-current\", \"page\");\n      else button.removeAttribute(\"aria-current\");\n    });\n    window.scrollTo(0, 0);\n  }\n\n  function toast(message) {\n    clearTimeout(toastTimer);\n    $(\"#toast\").textContent = message;\n    $(\"#toast\").hidden = false;\n    toastTimer = setTimeout(() => { $(\"#toast\").hidden = true; }, 2800);\n  }\n\n  function renderReleases(genre = \"Все\") {\n    const filtered = tracks.filter((track) => genre === \"Все\" || track.genre === genre);\n    $(\"#releases\").innerHTML = filtered.map((track) => `\n      <article class=\"release\">\n        ${cover(track, \"\", true)}\n        <div class=\"release-body\">\n          <div class=\"release-title\">${escapeHtml(track.title)}</div>\n          <p class=\"artist\">${escapeHtml(track.artist)}</p>\n          <p class=\"genre\">${escapeHtml(track.genre)}</p>\n          <div class=\"scores\"><span class=\"score filled\">${track.score}</span><span class=\"score-caption\">демо / 100</span></div>\n          <button class=\"open-track\" data-track=\"${track.id}\">Открыть →</button>\n        </div>\n      </article>`).join(\"\");\n  }\n\n  function reviewCard(review) {\n    const track = tracks.find((item) => item.id === review.trackId);\n    const total = review.values.reduce((sum, value) => sum + value, 0);\n    const reacted = reactions.has(review.id);\n    return `\n      <article class=\"panel review\">\n        <div class=\"review-top\">\n          <div class=\"avatar\">${escapeHtml(Array.from(review.author)[0].toUpperCase())}</div>\n          <div class=\"review-name\">${escapeHtml(review.author)}<small>${review.mine ? \"Тестовая рецензия\" : \"Демо-рецензия\"}</small></div>\n          <div class=\"review-rating\">\n            <strong class=\"review-total\">${total}</strong>\n            <span class=\"review-values\" aria-label=\"Оценки по пяти критериям из двадцати\">${review.values.join(\" \")}</span>\n          </div>\n          ${cover(track, \"mini-cover\")}\n        </div>\n        <div class=\"review-content\">\n          <h3>${escapeHtml(review.title)}</h3>\n          <p class=\"review-text\">${escapeHtml(review.text)}</p>\n          <div class=\"review-footer\">\n            <button class=\"reaction ${reacted ? \"active\" : \"\"}\" data-reaction=\"${review.id}\" aria-pressed=\"${reacted}\">${heartIcon}${reacted ? \"Отмечено\" : \"Полезно\"}</button>\n            <span class=\"track-label\">${escapeHtml(track.title)}</span>\n          </div>\n        </div>\n      </article>`;\n  }\n\n  function renderReviews() {\n    const onlyMine = $(\"#review-filter\").value === \"mine\";\n    const filtered = reviews.filter((review) => !onlyMine || review.mine);\n    $(\"#reviews\").innerHTML = filtered.length ? filtered.map(reviewCard).join(\"\") : `\n      <div class=\"panel\"><h2>Пока нет тестовых рецензий</h2><p class=\"small-note\">Открой релиз и заполни форму. Рецензия появится здесь.</p></div>`;\n    const trackReviews = reviews.filter((review) => review.trackId === currentTrack.id);\n    $(\"#track-reviews\").innerHTML = trackReviews.length ? trackReviews.map(reviewCard).join(\"\") : `<p class=\"small-note\">На этот демо-трек пока нет рецензий.</p>`;\n  }\n\n  function renderRankings() {\n    $(\"#rankings\").innerHTML = [...tracks].sort((a, b) => b.score - a.score).map((track, index) => `\n      <button class=\"ranking\" data-track=\"${track.id}\">\n        <span class=\"rank-number\">${index + 1}</span>\n        ${cover(track, \"rank-cover\")}\n        <span class=\"rank-text\"><strong>${escapeHtml(track.title)}</strong><small>${escapeHtml(track.artist)}</small></span>\n        <span class=\"rank-score\">${track.score}</span>\n      </button>`).join(\"\");\n  }\n\n  function renderCriteria(values) {\n    $(\"#criteria\").innerHTML = criteria.map((name, index) => `\n      <div class=\"criterion\">\n        <div class=\"criterion-head\"><label for=\"criterion-${index}\">${name}</label><output id=\"value-${index}\" for=\"criterion-${index}\">${values[index]}</output></div>\n        <input id=\"criterion-${index}\" data-criterion=\"${index}\" type=\"range\" min=\"0\" max=\"20\" step=\"1\" value=\"${values[index]}\">\n      </div>`).join(\"\");\n    updateTotal();\n  }\n\n  function getValues() {\n    return [...document.querySelectorAll(\"[data-criterion]\")].map((input) => Number(input.value));\n  }\n\n  function updateTotal() {\n    let total = 0;\n    document.querySelectorAll(\"[data-criterion]\").forEach((input) => {\n      const value = Number(input.value);\n      total += value;\n      input.style.setProperty(\"--fill\", `${value / 20 * 100}%`);\n      $(`#value-${input.dataset.criterion}`).textContent = value;\n    });\n    $(\"#total-score\").textContent = total;\n    $(\"#ten-score\").textContent = (total / 10).toLocaleString(\"ru-RU\", { minimumFractionDigits: 1, maximumFractionDigits: 1 });\n  }\n\n  function saveDraft() {\n    if (!document.querySelector(\"[data-criterion]\")) return;\n    drafts.set(currentTrack.id, { values: getValues(), title: $(\"#review-title\").value, text: $(\"#review-text\").value });\n  }\n\n  function openTrack(id) {\n    const track = tracks.find((item) => item.id === Number(id));\n    if (!track) return;\n    if (currentPage === \"track\") saveDraft();\n    else returnPage = currentPage;\n    currentTrack = track;\n    $(\"#track-cover\").innerHTML = cover(track, \"track-cover\");\n    $(\"#track-title\").textContent = track.title;\n    $(\"#track-artist\").textContent = track.artist;\n    $(\"#track-score\").textContent = track.score;\n    const ownReview = reviews.find((review) => review.trackId === track.id && review.mine);\n    const draft = drafts.get(track.id) || {\n      values: ownReview?.values || [10, 10, 10, 10, 10],\n      title: ownReview?.title || \"\",\n      text: ownReview?.text || \"\"\n    };\n    renderCriteria(draft.values);\n    $(\"#review-title\").value = draft.title;\n    $(\"#review-text\").value = draft.text;\n    $(\"#text-count\").textContent = draft.text.length;\n    $(\"#form-message\").textContent = \"\";\n    currentPage = returnPage;\n    showPage(\"track\");\n    renderReviews();\n  }\n\n  document.querySelectorAll(\"nav button\").forEach((button) => button.addEventListener(\"click\", () => showPage(button.dataset.page)));\n  $(\"#home-button\").addEventListener(\"click\", () => showPage(\"listen\"));\n  $(\"#profile-button\").addEventListener(\"click\", () => showPage(\"profile\"));\n  $(\"#back-button\").addEventListener(\"click\", () => showPage(returnPage));\n\n  $(\"#genre-filters\").addEventListener(\"click\", (event) => {\n    const button = event.target.closest(\"[data-genre]\");\n    if (!button) return;\n    document.querySelectorAll(\"[data-genre]\").forEach((item) => item.classList.toggle(\"active\", item === button));\n    renderReleases(button.dataset.genre);\n  });\n\n  document.addEventListener(\"click\", (event) => {\n    const trackButton = event.target.closest(\"[data-track]\");\n    if (trackButton) { openTrack(trackButton.dataset.track); return; }\n    const reactionButton = event.target.closest(\"[data-reaction]\");\n    if (reactionButton) {\n      const id = Number(reactionButton.dataset.reaction);\n      if (reactions.has(id)) reactions.delete(id);\n      else reactions.add(id);\n      renderReviews();\n    }\n  });\n\n  $(\"#review-filter\").addEventListener(\"change\", renderReviews);\n  $(\"#criteria\").addEventListener(\"input\", () => { updateTotal(); saveDraft(); });\n  $(\"#review-title\").addEventListener(\"input\", saveDraft);\n  $(\"#review-text\").addEventListener(\"input\", () => {\n    $(\"#text-count\").textContent = $(\"#review-text\").value.length;\n    saveDraft();\n  });\n\n  $(\"#review-form\").addEventListener(\"submit\", (event) => {\n    event.preventDefault();\n    const title = $(\"#review-title\").value.trim();\n    const text = $(\"#review-text\").value.trim();\n    if (!title || !text) {\n      $(\"#form-message\").textContent = \"Добавь заголовок и текст рецензии.\";\n      return;\n    }\n    const existing = reviews.find((review) => review.trackId === currentTrack.id && review.mine);\n    if (existing) {\n      existing.title = title;\n      existing.text = text;\n      existing.values = getValues();\n    } else {\n      reviews.unshift({ id: Date.now(), trackId: currentTrack.id, author: \"Ты\", title, text, values: getValues(), mine: true });\n    }\n    saveDraft();\n    renderReviews();\n    renderProfile();\n    const genre = document.querySelector(\"[data-genre].active\").dataset.genre;\n    renderReleases(genre);\n    $(\"#form-message\").textContent = \"Готово. Тестовая рецензия добавлена ниже и в «Волну». Повторная отправка обновит её, а не создаст копию.\";\n    toast(\"Сохранено в памяти страницы. После обновления исчезнет.\");\n  });\n\n\n  // Локальный тестовый профиль\n  const defaultProfile = { name: \"unheard_user\", bio: \"Пока здесь ничего не написано.\", avatar: \"U\" };\n  let profileData = { ...defaultProfile };\n  try {\n    profileData = { ...defaultProfile, ...JSON.parse(localStorage.getItem(\"unheard_profile\") || \"{}\") };\n  } catch (_) {}\n\n  function renderProfile() {\n    $(\"#profile-name-view\").textContent = profileData.name;\n    $(\"#profile-bio-view\").textContent = profileData.bio || \"Пока здесь ничего не написано.\";\n    $(\"#profile-avatar-view\").textContent = profileData.avatar || \"U\";\n    $(\"#profile-name-input\").value = profileData.name;\n    $(\"#profile-bio-input\").value = profileData.bio;\n    $(\"#profile-avatar-input\").value = profileData.avatar;\n    const mine = reviews.filter((r) => r.mine);\n    $(\"#profile-review-count\").textContent = mine.length;\n    $(\"#profile-favorite-count\").textContent = \"0\";\n    const avg = mine.length ? mine.reduce((sum, r) => sum + r.values.reduce((a,b) => a+b, 0), 0) / mine.length : null;\n    $(\"#profile-rating\").textContent = avg === null ? \"—\" : Math.round(avg);\n    $(\"#profile-reviews\").innerHTML = mine.length\n      ? mine.map((r) => {\n          const t = tracks.find((x) => x.id === r.trackId);\n          return `<div class=\"profile-row\"><span>${escapeHtml(r.title)}</span><span>${escapeHtml(t ? t.title : \"Трек\")}</span></div>`;\n        }).join(\"\")\n      : `<p class=\"small-note\">Ты пока не написал ни одной рецензии.</p>`;\n  }\n\n  $(\"#save-profile\").addEventListener(\"click\", () => {\n    profileData = {\n      name: $(\"#profile-name-input\").value.trim() || \"unheard_user\",\n      bio: $(\"#profile-bio-input\").value.trim(),\n      avatar: $(\"#profile-avatar-input\").value.trim().slice(0, 2) || \"U\"\n    };\n    localStorage.setItem(\"unheard_profile\", JSON.stringify(profileData));\n    $(\"#profile-message\").textContent = \"Профиль сохранён на этом устройстве.\";\n    renderProfile();\n  });\n\n  $(\"#reset-profile\").addEventListener(\"click\", () => {\n    profileData = { ...defaultProfile };\n    localStorage.removeItem(\"unheard_profile\");\n    $(\"#profile-message\").textContent = \"Профиль сброшен.\";\n    renderProfile();\n  });\n\n  // UNHEARD Studio: применяем настройки к CSS-переменным\n  const defaultDesign = {\n    accent: \"#c8ff35\", bg: \"#09090b\", card: \"#18181b\",\n    cardRadius: 19, buttonRadius: 24, gap: 10,\n    font: \"Arial, Helvetica, sans-serif\", columns: \"2\"\n  };\n  let design = { ...defaultDesign };\n  try {\n    design = { ...defaultDesign, ...JSON.parse(localStorage.getItem(\"unheard_design\") || \"{}\") };\n  } catch (_) {}\n  let studioKey = sessionStorage.getItem(\"unheard_studio_key\") || \"\";\n\n  async function loadPublishedDesign() {\n    try {\n      const response = await fetch(\"/api/design\", { cache: \"no-store\" });\n      const result = await response.json();\n      if (result.design) {\n        design = { ...defaultDesign, ...result.design };\n        applyDesign();\n      }\n    } catch (_) {\n      // Сайт продолжает работать с настройками по умолчанию, если API недоступно.\n    }\n  }\n\n  async function authorizeStudio(key) {\n    const response = await fetch(\"/api/admin-check\", {\n      headers: { Authorization: `Bearer ${key}` }, cache: \"no-store\"\n    });\n    return response.ok;\n  }\n\n  function applyDesign() {\n    const root = document.documentElement;\n    root.style.setProperty(\"--accent\", design.accent);\n    root.style.setProperty(\"--bg\", design.bg);\n    root.style.setProperty(\"--card\", design.card);\n    root.style.setProperty(\"--card-radius\", `${design.cardRadius}px`);\n    root.style.setProperty(\"--button-radius\", `${design.buttonRadius}px`);\n    root.style.setProperty(\"--control-gap\", `${design.gap}px`);\n    document.body.style.fontFamily = design.font;\n    $(\"#releases\").style.gridTemplateColumns = `repeat(${design.columns}, minmax(0, 1fr))`;\n\n    $(\"#studio-accent\").value = design.accent;\n    $(\"#studio-bg\").value = design.bg;\n    $(\"#studio-card\").value = design.card;\n    $(\"#studio-card-radius\").value = design.cardRadius;\n    $(\"#studio-button-radius\").value = design.buttonRadius;\n    $(\"#studio-gap\").value = design.gap;\n    $(\"#studio-font\").value = design.font;\n    $(\"#studio-columns\").value = design.columns;\n    $(\"#card-radius-value\").textContent = `${design.cardRadius} px`;\n    $(\"#button-radius-value\").textContent = `${design.buttonRadius} px`;\n    $(\"#gap-value\").textContent = `${design.gap} px`;\n  }\n\n  function readStudioControls() {\n    design = {\n      accent: $(\"#studio-accent\").value,\n      bg: $(\"#studio-bg\").value,\n      card: $(\"#studio-card\").value,\n      cardRadius: Number($(\"#studio-card-radius\").value),\n      buttonRadius: Number($(\"#studio-button-radius\").value),\n      gap: Number($(\"#studio-gap\").value),\n      font: $(\"#studio-font\").value,\n      columns: $(\"#studio-columns\").value\n    };\n    applyDesign();\n  }\n\n  [\"studio-accent\", \"studio-bg\", \"studio-card\", \"studio-card-radius\",\n   \"studio-button-radius\", \"studio-gap\", \"studio-font\", \"studio-columns\"]\n    .forEach((id) => $(\"#\" + id).addEventListener(\"input\", readStudioControls));\n\n  $(\"#studio-save\").addEventListener(\"click\", async () => {\n    if (!studioKey) {\n      studioKey = prompt(\"Ключ владельца UNHEARD Studio:\") || \"\";\n      if (!studioKey) return;\n      try {\n        if (!(await authorizeStudio(studioKey))) {\n          studioKey = \"\";\n          $(\"#studio-message\").textContent = \"Ключ не принят. Проверь секрет STUDIO_ADMIN_KEY в Cloudflare.\";\n          return;\n        }\n        sessionStorage.setItem(\"unheard_studio_key\", studioKey);\n      } catch (_) {\n        $(\"#studio-message\").textContent = \"Не удалось проверить ключ. Проверь публикацию Worker.\";\n        return;\n      }\n    }\n    $(\"#studio-message\").textContent = \"Публикуем общий дизайн…\";\n    try {\n      const response = await fetch(\"/api/design\", {\n        method: \"PUT\",\n        headers: { \"Content-Type\": \"application/json\", Authorization: `Bearer ${studioKey}` },\n        body: JSON.stringify(design)\n      });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || \"Не удалось опубликовать дизайн\");\n      localStorage.setItem(\"unheard_design\", JSON.stringify(design));\n      $(\"#studio-message\").textContent = \"Опубликовано. Новый дизайн теперь виден всем посетителям.\";\n    } catch (error) {\n      $(\"#studio-message\").textContent = error.message || \"Ошибка публикации. Проверь KV-хранилище UNHEARD_SETTINGS.\";\n    }\n  });\n\n  $(\"#studio-reset\").addEventListener(\"click\", () => {\n    design = { ...defaultDesign };\n    localStorage.removeItem(\"unheard_design\");\n    applyDesign();\n    $(\"#studio-message\").textContent = \"Стандартный дизайн восстановлен.\";\n  });\n\n  $(\"#studio-button\").addEventListener(\"click\", async () => {\n    let key = studioKey || prompt(\"Ключ владельца UNHEARD Studio:\") || \"\";\n    if (!key) return;\n    try {\n      if (!(await authorizeStudio(key))) {\n        sessionStorage.removeItem(\"unheard_studio_key\");\n        studioKey = \"\";\n        alert(\"Ключ не принят. Доступ к Studio закрыт.\");\n        return;\n      }\n      studioKey = key;\n      sessionStorage.setItem(\"unheard_studio_key\", key);\n      showPage(\"studio\");\n    } catch (_) {\n      alert(\"Не удалось проверить доступ. Проверь настройки Cloudflare.\");\n    }\n  });\n  $(\"#studio-back\").addEventListener(\"click\", () => showPage(\"listen\"));\n\n  const originalShowPage = showPage;\n  // Профиль обновляется при каждом открытии раздела\n  document.querySelectorAll('nav button[data-page=\"profile\"]').forEach((button) => {\n    button.addEventListener(\"click\", renderProfile);\n  });\n\n  renderProfile();\n  applyDesign();\n  loadPublishedDesign();\n\n  renderReleases();\n  renderReviews();\n  renderRankings();\n})();\n</script>\n</body>\n</html>";
 
-    if (url.pathname === "/favicon.ico") {
-      return new Response(null, { status: 204 });
-    }
-
-    return new Response(PAGE, {
-      headers: {
-        "content-type": "text/html; charset=UTF-8",
-        "cache-control": "no-store",
-        "x-content-type-options": "nosniff",
-        "referrer-policy": "strict-origin-when-cross-origin"
-      }
-    });
-  }
+const DEFAULT_DESIGN = {
+  accent: "#c8ff35", bg: "#09090b", card: "#18181b",
+  cardRadius: 19, buttonRadius: 24, gap: 10,
+  font: "Arial, Helvetica, sans-serif", columns: "2"
 };
 
-const PAGE = `<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090a0d">
-  <meta name="description" content="UNHEARD — музыка, которую ещё не услышали.">
-  <title>UNHEARD — discover what’s next</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #090a0d;
-      --panel: #111319;
-      --panel-2: #171a22;
-      --line: rgba(255,255,255,.09);
-      --text: #f5f6fa;
-      --muted: #9298a7;
-      --accent: #b7ff5a;
-      --radius: 18px;
-      --button-radius: 999px;
-      --content-width: 1120px;
-      --font-scale: 1;
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status,
+  headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+});
+
+function authorized(request, env) {
+  const expected = env.STUDIO_ADMIN_KEY;
+  const supplied = request.headers.get("Authorization") || "";
+  return Boolean(expected && supplied === `Bearer ${expected}`);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/admin-check") {
+      if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+      return authorized(request, env) ? json({ ok: true }) : json({ error: "Unauthorized" }, 401);
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: calc(15px * var(--font-scale));
+    if (url.pathname === "/api/design") {
+      if (request.method === "GET") {
+        if (!env.UNHEARD_SETTINGS) return json({ design: DEFAULT_DESIGN, configured: false });
+        const stored = await env.UNHEARD_SETTINGS.get("site-design", "json");
+        return json({ design: stored || DEFAULT_DESIGN, configured: true });
+      }
+      if (request.method === "PUT") {
+        if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401);
+        if (!env.UNHEARD_SETTINGS) return json({ error: "KV binding UNHEARD_SETTINGS is not configured in Cloudflare." }, 503);
+        let incoming;
+        try { incoming = await request.json(); } catch (_) { return json({ error: "Invalid JSON" }, 400); }
+        const design = {
+          accent: typeof incoming.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(incoming.accent) ? incoming.accent : DEFAULT_DESIGN.accent,
+          bg: typeof incoming.bg === "string" && /^#[0-9a-fA-F]{6}$/.test(incoming.bg) ? incoming.bg : DEFAULT_DESIGN.bg,
+          card: typeof incoming.card === "string" && /^#[0-9a-fA-F]{6}$/.test(incoming.card) ? incoming.card : DEFAULT_DESIGN.card,
+          cardRadius: Math.max(0, Math.min(36, Number(incoming.cardRadius) || DEFAULT_DESIGN.cardRadius)),
+          buttonRadius: Math.max(0, Math.min(40, Number(incoming.buttonRadius) || DEFAULT_DESIGN.buttonRadius)),
+          gap: Math.max(4, Math.min(24, Number(incoming.gap) || DEFAULT_DESIGN.gap)),
+          font: ["Arial, Helvetica, sans-serif", "system-ui, sans-serif", "Georgia, serif", "'Trebuchet MS', sans-serif"].includes(incoming.font) ? incoming.font : DEFAULT_DESIGN.font,
+          columns: incoming.columns === "1" ? "1" : "2"
+        };
+        await env.UNHEARD_SETTINGS.put("site-design", JSON.stringify(design));
+        return json({ ok: true, design });
+      }
+      return json({ error: "Method not allowed" }, 405);
     }
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    .shell { width: min(var(--content-width), calc(100% - 40px)); margin: 0 auto; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(18px);
-      background: rgba(9,10,13,.82); border-bottom: 1px solid var(--line);
-    }
-    .nav { min-height: 76px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-    .brand { display:flex; align-items:center; gap:11px; font-weight:900; letter-spacing:.16em; font-size:17px; }
-    .brand-mark { width:30px; height:30px; border:2px solid var(--accent); border-radius:10px; display:grid; place-items:center; color:var(--accent); font-size:14px; letter-spacing:0; }
-    .nav-links { display:flex; align-items:center; gap:26px; color:var(--muted); font-size:13px; }
-    .nav-links a { color:inherit; text-decoration:none; }
-    .nav-links a:hover { color:var(--text); }
-    .nav-actions { display:flex; align-items:center; gap:10px; }
-    .btn {
-      border:1px solid var(--line); background:var(--panel-2); color:var(--text);
-      border-radius:var(--button-radius); padding:11px 17px; font-weight:700; transition:.18s ease;
-    }
-    .btn:hover { transform:translateY(-1px); border-color:rgba(255,255,255,.22); }
-    .btn-primary { background:var(--accent); color:#10130b; border-color:transparent; }
-    .btn-quiet { background:transparent; }
-    .hero { padding:76px 0 56px; display:grid; grid-template-columns:1.15fr .85fr; gap:44px; align-items:center; }
-    .eyebrow { color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
-    h1 { font-size:clamp(42px,7vw,78px); line-height:.98; letter-spacing:-.065em; margin:18px 0; max-width:720px; }
-    .hero p { color:var(--muted); line-height:1.7; max-width:520px; font-size:16px; }
-    .hero-actions { display:flex; flex-wrap:wrap; gap:11px; margin-top:28px; }
-    .hero-art {
-      min-height:330px; border:1px solid var(--line); border-radius:calc(var(--radius) + 10px);
-      background: radial-gradient(circle at 72% 25%, rgba(183,255,90,.18), transparent 32%),
-                  radial-gradient(circle at 25% 80%, rgba(110,93,255,.16), transparent 34%), var(--panel);
-      display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
-    }
-    .orb { width:190px; height:190px; border-radius:50%; border:1px solid rgba(183,255,90,.55); box-shadow:0 0 90px rgba(183,255,90,.15), inset 0 0 45px rgba(183,255,90,.1); position:relative; }
-    .orb:before,.orb:after { content:""; position:absolute; inset:18px -28px; border:1px solid rgba(183,255,90,.3); border-radius:50%; transform:rotate(35deg); }
-    .orb:after { transform:rotate(-35deg); }
-    .art-label { position:absolute; bottom:22px; left:24px; color:var(--muted); font-size:11px; letter-spacing:.15em; }
-    .section-head { display:flex; align-items:end; justify-content:space-between; gap:20px; margin:30px 0 18px; }
-    h2 { margin:0; font-size:25px; letter-spacing:-.04em; }
-    .section-head p { color:var(--muted); margin:7px 0 0; font-size:13px; }
-    .track-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-    .track {
-      background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-      padding:17px; min-width:0;
-    }
-    .cover { height:145px; border-radius:calc(var(--radius) - 5px); margin-bottom:15px; position:relative; overflow:hidden; background:linear-gradient(135deg,#252b36,#101218); }
-    .cover.c2 { background:radial-gradient(circle at 70% 30%,#d1a5ff,transparent 30%),linear-gradient(135deg,#30233d,#12131a); }
-    .cover.c3 { background:radial-gradient(circle at 35% 65%,#b7ff5a,transparent 27%),linear-gradient(135deg,#243329,#101218); }
-    .cover:after { content:""; position:absolute; width:120px; height:120px; border:1px solid rgba(255,255,255,.35); border-radius:50%; top:12px; right:22px; }
-    .track-title { font-weight:800; margin:0 0 5px; }
-    .track-meta { color:var(--muted); font-size:12px; }
-    .track-bottom { display:flex; align-items:center; justify-content:space-between; margin-top:16px; }
-    .tag { color:var(--accent); font-size:10px; letter-spacing:.1em; text-transform:uppercase; font-weight:800; }
-    .play { width:36px; height:36px; border-radius:50%; border:0; background:var(--accent); color:#10130b; font-weight:900; }
-    .profile-section { margin:68px 0 80px; display:grid; grid-template-columns: .8fr 1.2fr; gap:18px; }
-    .profile-card,.about-card { border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); padding:24px; }
-    .avatar { width:64px; height:64px; border-radius:22px; background:var(--accent); color:#10130b; display:grid; place-items:center; font-size:23px; font-weight:900; margin-bottom:16px; }
-    .profile-name { font-size:22px; font-weight:900; }
-    .muted { color:var(--muted); }
-    .stats { display:flex; gap:25px; margin-top:20px; }
-    .stat strong { display:block; font-size:19px; }
-    .stat span { color:var(--muted); font-size:11px; }
-    footer { border-top:1px solid var(--line); padding:25px 0 38px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; gap:20px; }
-    .studio-launch { position:fixed; right:18px; bottom:18px; z-index:30; box-shadow:0 10px 40px rgba(0,0,0,.4); }
-    .studio {
-      position:fixed; inset:0; z-index:50; display:none; background:rgba(0,0,0,.65); backdrop-filter:blur(8px);
-      padding:18px; overflow:auto;
-    }
-    .studio.open { display:grid; place-items:center; }
-    .studio-window { width:min(980px,100%); max-height:min(850px,calc(100vh - 36px)); overflow:auto; background:#101218; border:1px solid rgba(255,255,255,.14); border-radius:24px; box-shadow:0 30px 100px rgba(0,0,0,.6); }
-    .studio-header { display:flex; align-items:center; justify-content:space-between; padding:20px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#101218; z-index:2; }
-    .studio-header strong { letter-spacing:.12em; }
-    .studio-body { display:grid; grid-template-columns:1fr 1fr; gap:22px; padding:22px; }
-    .control-group { border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px; background:rgba(255,255,255,.02); }
-    .control-group h3 { margin:0 0 14px; font-size:13px; }
-    .control-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; }
-    .control-row label { color:#c6cad4; font-size:12px; }
-    .control-row input[type="range"] { width:48%; accent-color:var(--accent); }
-    .control-row input[type="color"] { width:48px; height:32px; border:0; background:transparent; }
-    .control-row select { max-width:55%; padding:8px; border:1px solid var(--line); border-radius:10px; background:#191d26; color:var(--text); }
-    .preview { border:1px dashed rgba(255,255,255,.2); border-radius:16px; padding:18px; min-height:300px; }
-    .preview h3 { margin:0 0 8px; font-size:20px; }
-    .preview-card { background:var(--panel-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:15px 0; }
-    .preview-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
-    .studio-footer { padding:16px 22px 22px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px; }
-    .notice { color:var(--muted); font-size:11px; line-height:1.5; }
-    .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#e9ffd1; color:#15200b; border-radius:999px; padding:10px 16px; font-size:12px; font-weight:800; z-index:100; display:none; }
-    .toast.show { display:block; }
-    body[data-layout="vertical"] .nav { align-items:flex-start; flex-direction:column; padding:16px 0; }
-    body[data-layout="vertical"] .nav-links { flex-wrap:wrap; }
-    body[data-layout="wide"] .shell { width:min(1380px,calc(100% - 32px)); }
-    @media (max-width:760px) {
-      .shell { width:min(100% - 28px, var(--content-width)); }
-      .nav { min-height:66px; }
-      .nav-links { display:none; }
-      .hero { padding:48px 0 35px; grid-template-columns:1fr; gap:25px; }
-      .hero-art { min-height:230px; }
-      .orb { width:145px; height:145px; }
-      .track-grid { grid-template-columns:1fr; }
-      .cover { height:165px; }
-      .profile-section { grid-template-columns:1fr; margin:45px 0 60px; }
-      .studio { padding:8px; }
-      .studio-window { max-height:calc(100vh - 16px); border-radius:18px; }
-      .studio-body { grid-template-columns:1fr; padding:14px; gap:8px; }
-      .studio-header { padding:15px; }
-      .studio-footer { padding:14px; align-items:flex-start; flex-direction:column; }
-      footer { flex-direction:column; }
-      .studio-launch { right:12px; bottom:12px; }
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="shell nav">
-      <div class="brand"><span class="brand-mark">U</span> UNHEARD</div>
-      <nav class="nav-links">
-        <a href="#discover">Открытия</a><a href="#artists">Артисты</a><a href="#profile">Профиль</a>
-      </nav>
-      <div class="nav-actions">
-        <button class="btn btn-quiet" id="profileNav">Профиль</button>
-        <button class="btn btn-primary" id="discoverNav">Исследовать</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="hero" id="discover">
-      <div>
-        <div class="eyebrow">Independent music • New voices</div>
-        <h1>Музыка, которую ещё <span style="color:var(--accent)">не услышали.</span></h1>
-        <p>UNHEARD — пространство для независимых артистов и слушателей. Находи новые имена, открывай необычное звучание и поддерживай тех, кто только начинает свой путь.</p>
-        <div class="hero-actions">
-          <button class="btn btn-primary" id="exploreBtn">Слушать открытия ↗</button>
-          <button class="btn" id="profileBtn">Мой профиль</button>
-        </div>
-      </div>
-      <div class="hero-art" aria-label="Абстрактная иллюстрация UNHEARD">
-        <div class="orb"></div>
-        <div class="art-label">SOUND WITHOUT BORDERS / 001</div>
-      </div>
-    </section>
-
-    <section id="artists">
-      <div class="section-head">
-        <div><h2>Находки недели</h2><p>Тестовые карточки — скоро здесь будут реальные релизы.</p></div>
-        <span class="eyebrow">CURATED FOR YOU</span>
-      </div>
-      <div class="track-grid">
-        <article class="track">
-          <div class="cover"></div><p class="track-title">Тихий сигнал</p><div class="track-meta">northside · alternative</div>
-          <div class="track-bottom"><span class="tag">New voice</span><button class="play" aria-label="Демо воспроизведение">▶</button></div>
-        </article>
-        <article class="track">
-          <div class="cover c2"></div><p class="track-title">После полуночи</p><div class="track-meta">mirae · electronic</div>
-          <div class="track-bottom"><span class="tag">Rising</span><button class="play" aria-label="Демо воспроизведение">▶</button></div>
-        </article>
-        <article class="track">
-          <div class="cover c3"></div><p class="track-title">Неон внутри</p><div class="track-meta">lowkey june · indie</div>
-          <div class="track-bottom"><span class="tag">Fresh drop</span><button class="play" aria-label="Демо воспроизведение">▶</button></div>
-        </article>
-      </div>
-    </section>
-
-    <section class="profile-section" id="profile">
-      <div class="profile-card">
-        <div class="avatar">W</div>
-        <div class="eyebrow">YOUR SPACE · TEST PROFILE</div>
-        <div class="profile-name">Wordy</div>
-        <p class="muted">Слушатель · участник UNHEARD</p>
-        <div class="stats">
-          <div class="stat"><strong>12</strong><span>Открытий</span></div>
-          <div class="stat"><strong>04</strong><span>Рецензии</span></div>
-          <div class="stat"><strong>—</strong><span>Подписчики</span></div>
-        </div>
-      </div>
-      <div class="about-card">
-        <div class="eyebrow">PROFILE NOTE</div>
-        <h2 style="margin-top:12px">Твой музыкальный след.</h2>
-        <p class="muted" style="line-height:1.7">Здесь будет твоя активность: любимые релизы, оценки, содержательные рецензии и артисты, за которыми ты следишь. Сейчас профиль работает в демонстрационном режиме — регистрация ещё не подключена.</p>
-        <button class="btn" id="editProfile">Настроить профиль</button>
-      </div>
-    </section>
-  </main>
-
-  <footer class="shell"><span>© 2026 UNHEARD. Independent by nature.</span><span>Discover · Listen · Review · Support</span></footer>
-
-  <button class="btn btn-primary studio-launch" id="openStudio">✦ UNHEARD Studio</button>
-
-  <div class="studio" id="studio" role="dialog" aria-modal="true" aria-label="UNHEARD Studio">
-    <div class="studio-window">
-      <div class="studio-header">
-        <div><div class="eyebrow">DESIGN CONTROL</div><strong>UNHEARD STUDIO</strong></div>
-        <button class="btn btn-quiet" id="closeStudio" aria-label="Закрыть редактор">✕</button>
-      </div>
-      <div class="studio-body">
-        <div>
-          <div class="control-group">
-            <h3>Визуальный стиль</h3>
-            <div class="control-row"><label for="accent">Акцентный цвет</label><input id="accent" type="color" value="#b7ff5a"></div>
-            <div class="control-row"><label for="radius">Скругление карточек</label><input id="radius" type="range" min="0" max="36" value="18"><output id="radiusOut">18 px</output></div>
-            <div class="control-row"><label for="buttonRadius">Форма кнопок</label><select id="buttonRadius"><option value="999px">Капсула</option><option value="18px">Мягкая</option><option value="8px">Квадратная</option><option value="0px">Прямая</option></select></div>
-            <div class="control-row"><label for="fontScale">Размер текста</label><input id="fontScale" type="range" min="0.9" max="1.15" step="0.05" value="1"><output id="fontOut">100%</output></div>
-          </div>
-          <div class="control-group">
-            <h3>Расположение</h3>
-            <div class="control-row"><label for="layout">Направление шапки</label><select id="layout"><option value="horizontal">Горизонтальное</option><option value="vertical">Вертикальное</option></select></div>
-            <div class="control-row"><label for="width">Ширина контента</label><select id="width"><option value="1120px">Обычная</option><option value="1380px">Широкая</option></select></div>
-          </div>
-          <div class="control-group">
-            <h3>Действия</h3>
-            <div class="preview-actions">
-              <button class="btn btn-primary" id="saveDesign">Сохранить дизайн</button>
-              <button class="btn" id="resetDesign">Сбросить</button>
-            </div>
-            <p class="notice">Настройки сохраняются в этом браузере на этом устройстве. Это первая версия Studio: изменения пока локальные и не синхронизируются между посетителями.</p>
-          </div>
-        </div>
-        <div>
-          <div class="eyebrow">LIVE PREVIEW</div>
-          <div class="preview" id="livePreview">
-            <h3>Так будет выглядеть интерфейс</h3>
-            <p class="muted">Изменяй настройки слева — предпросмотр обновится сразу.</p>
-            <div class="preview-card">
-              <div class="eyebrow">FEATURED ARTIST</div>
-              <h3 style="margin-top:9px">Новый звук. Новое имя.</h3>
-              <p class="muted">Карточка, кнопки и типографика подстраиваются под выбранный стиль.</p>
-              <div class="preview-actions"><button class="btn btn-primary">Открыть профиль</button><button class="btn">Подробнее</button></div>
-            </div>
-            <div class="preview-actions"><span class="tag">UNHEARD / PREVIEW</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="studio-footer">
-        <span class="notice">UNHEARD Studio · версия 0.1 · тестовый режим</span>
-        <button class="btn" id="doneStudio">Готово</button>
-      </div>
-    </div>
-  </div>
-  <div class="toast" id="toast">Настройки сохранены на этом устройстве</div>
-
-  <script>
-    const $ = (id) => document.getElementById(id);
-    const defaults = { accent:"#b7ff5a", radius:18, buttonRadius:"999px", fontScale:1, layout:"horizontal", width:"1120px" };
-    const controls = ["accent","radius","buttonRadius","fontScale","layout","width"];
-
-    function applySettings(s) {
-      document.documentElement.style.setProperty("--accent", s.accent);
-      document.documentElement.style.setProperty("--radius", s.radius + "px");
-      document.documentElement.style.setProperty("--button-radius", s.buttonRadius);
-      document.documentElement.style.setProperty("--font-scale", s.fontScale);
-      document.documentElement.style.setProperty("--content-width", s.width);
-      document.body.dataset.layout = s.layout;
-      $("radiusOut").textContent = s.radius + " px";
-      $("fontOut").textContent = Math.round(s.fontScale * 100) + "%";
-      $("accent").value = s.accent;
-      $("radius").value = s.radius;
-      $("buttonRadius").value = s.buttonRadius;
-      $("fontScale").value = s.fontScale;
-      $("layout").value = s.layout;
-      $("width").value = s.width;
-    }
-
-    function readSettings() {
-      return {
-        accent:$("accent").value,
-        radius:Number($("radius").value),
-        buttonRadius:$("buttonRadius").value,
-        fontScale:Number($("fontScale").value),
-        layout:$("layout").value,
-        width:$("width").value
-      };
-    }
-
-    let current = {...defaults};
-    try {
-      const stored = localStorage.getItem("unheard-studio-settings");
-      if (stored) current = {...defaults, ...JSON.parse(stored)};
-    } catch (e) {}
-    applySettings(current);
-
-    controls.forEach(id => {
-      $(id).addEventListener("input", () => {
-        current = readSettings();
-        applySettings(current);
-      });
-      $(id).addEventListener("change", () => {
-        current = readSettings();
-        applySettings(current);
-      });
-    });
-
-    function openStudio() { $("studio").classList.add("open"); document.body.style.overflow="hidden"; }
-    function closeStudio() { $("studio").classList.remove("open"); document.body.style.overflow=""; }
-    $("openStudio").addEventListener("click", openStudio);
-    $("closeStudio").addEventListener("click", closeStudio);
-    $("doneStudio").addEventListener("click", closeStudio);
-    $("studio").addEventListener("click", e => { if (e.target === $("studio")) closeStudio(); });
-
-    $("saveDesign").addEventListener("click", () => {
-      current = readSettings();
-      try { localStorage.setItem("unheard-studio-settings", JSON.stringify(current)); } catch (e) {}
-      $("toast").classList.add("show");
-      setTimeout(() => $("toast").classList.remove("show"), 2200);
-    });
-
-    $("resetDesign").addEventListener("click", () => {
-      current = {...defaults};
-      applySettings(current);
-      try { localStorage.removeItem("unheard-studio-settings"); } catch (e) {}
-    });
-
-    $("profileNav").addEventListener("click", () => $("profile").scrollIntoView({behavior:"smooth"}));
-    $("profileBtn").addEventListener("click", () => $("profile").scrollIntoView({behavior:"smooth"}));
-    $("profileNav").addEventListener("keydown", e => { if(e.key==="Enter") $("profile").scrollIntoView(); });
-    $("discoverNav").addEventListener("click", () => $("discover").scrollIntoView({behavior:"smooth"}));
-    $("exploreBtn").addEventListener("click", () => $("artists").scrollIntoView({behavior:"smooth"}));
-    $("editProfile").addEventListener("click", () => {
-      alert("Профиль пока демонстрационный. Редактирование и регистрация будут добавлены следующим этапом.");
-    });
-    document.querySelectorAll(".play").forEach(button => button.addEventListener("click", () => {
-      alert("Это демонстрационная карточка. Подключение музыкального плеера добавим отдельно.");
-    }));
-    document.addEventListener("keydown", e => { if(e.key==="Escape") closeStudio(); });
-  </script>
-</body>
-</html>`;
+    if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
+    return new Response(PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+};
