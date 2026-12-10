@@ -26,7 +26,7 @@ export default {
     }
     if (url.pathname === "/api/admin-status") {
       if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
-      return json({ configured: Boolean(env.STUDIO_ADMIN_KEY) });
+      return json({ configured: Boolean(env.STUDIO_ADMIN_KEY), kvConfigured: Boolean(env.UNHEARD_SETTINGS), worker: "unherted" });
     }
     if (url.pathname === "/api/design") {
       if (request.method === "GET") {
