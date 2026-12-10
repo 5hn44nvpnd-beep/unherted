@@ -22,3 +22,5 @@ After this setup, the Studio button asks for the owner key. Publishing a design 
 ## Current demo limitations
 
 The profile editor and review data are preserved from the previous demo version and currently use browser-local storage / in-memory demo data. They are not yet real multi-user accounts or a production database. Authentication, persistent user profiles, real audio uploads, and playback still need implementation.
+
+When Cloudflare Git integration is connected to this repository, pushes to the `main` branch trigger a production deployment.
